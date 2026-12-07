@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تحلیل‌گر بازار باسلام</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>تحلیل‌گر بازار باسلام</h1>
+        <span class="subtitle">پرفروش‌ها • کلمات کلیدی • شکاف عنوان</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="icon-btn" title="تغییر تم">◐</button>
+      <button id="scanBtn" class="btn primary small">اسکن صفحه</button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="status-bar">
+    وارد یک صفحه دسته‌بندی یا جست‌وجوی باسلام شوید و «اسکن صفحه» را بزنید.
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview">نمای کلی</button>
+    <button class="tab" data-tab="keywords">کلمات کلیدی</button>
+    <button class="tab" data-tab="gap">شکاف عنوان</button>
+    <button class="tab" data-tab="products">محصولات (<span id="prodCountTab">0</span>)</button>
+  </nav>
+
+  <main class="content">
+    <!-- تب ۱: نمای کلی -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">تعداد کالاهای اسکن‌شده</span>
+          <strong id="kpiCount" class="kpi-value">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">میانه قیمت (بازه واقعی)</span>
+          <strong id="kpiMedian" class="kpi-value">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">میانگین قیمت</span>
+          <strong id="kpiAvg" class="kpi-value">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">سهم ارسال رایگان</span>
+          <strong id="kpiFreeShip" class="kpi-value">—</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>بازه قیمتی برنده</h2>
+          <span id="priceRangeMeta" class="muted"></span>
+        </div>
+        <div id="priceChart" class="bar-chart">
+          <p class="empty">داده‌ای برای نمایش وجود ندارد.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>غرفه‌های مسلط در صفحه</h2>
+          <span class="muted">بیشترین تکرار</span>
+        </div>
+        <div id="vendorsList" class="list-rows">
+          <p class="empty">داده‌ای برای نمایش وجود ندارد.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۲: کلمات کلیدی و عبارت‌های پرتکرار -->
+    <section id="tab-keywords" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>کلمات پرتکرار پرفروش‌ها</h2>
+          <div class="pill-group">
+            <button class="pill active" data-ngram="1">تک‌کلمه</button>
+            <button class="pill" data-ngram="2">دوکلمه‌ای</button>
+            <button class="pill" data-ngram="3">سه‌کلمه‌ای</button>
+          </div>
+        </div>
+        <div id="keywordsList" class="tag-cloud">
+          <p class="empty">ابتدا صفحه را اسکن کنید.</p>
+        </div>
+        <div class="card-foot">
+          <button id="copyKeywordsBtn" class="btn secondary small">کپی لیست کلمات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>عبارت‌های پرتکرار با این کلمه</h2>
+        </div>
+        <p class="hint">یک کلمه پایه بنویسید تا عبارت‌های دو و سه‌کلمه‌ای پرتکرارِ شامل آن کلمه از عنوان محصولات همین صفحه استخراج شود (کاملاً محلی، بدون ارسال هیچ داده‌ای به سرور):</p>
+        <div class="inline-form">
+          <input type="text" id="suggestInput" placeholder="مثلاً: روغن یا عسل" />
+          <button id="suggestBtn" class="btn primary small">استخراج عبارت‌ها</button>
+        </div>
+        <div id="suggestStatus" class="hint"></div>
+        <div id="suggestResults" class="tag-cloud"></div>
+      </div>
+    </section>
+
+    <!-- تب ۳: تشخیص شکاف عنوان -->
+    <section id="tab-gap" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>بررسی و بهینه‌سازی عنوان محصول شما</h2>
+          <span id="titleScoreBadge" class="score-badge">امتیاز: —</span>
+        </div>
+        <textarea id="userTitleInput" rows="3" placeholder="عنوان محصول خود را اینجا بنویسید (مثلاً: عسل طبیعی کوهستان ۵۰۰ گرمی)..."></textarea>
+        <div class="meta-row">
+          <span id="titleLenMeta" class="muted">طول عنوان: ۰ کاراکتر (ایده‌آل: ۳۵ تا ۷۵)</span>
+          <button id="copyUserTitleBtn" class="text-btn">کپی عنوان</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>کلمات کلیدی جاافتاده (برای افزودن کلیک کنید)</h2>
+        </div>
+        <div id="missingKeywords" class="tag-cloud">
+          <p class="empty">ابتدا صفحه دسته‌بندی را اسکن کنید و عنوان خود را بنویسید.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>کلمات کلیدی موجود در عنوان شما</h2>
+        </div>
+        <div id="matchedKeywords" class="tag-cloud">
+          <p class="empty">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب ۴: لیست محصولات و خروجی CSV -->
+    <section id="tab-products" class="tab-panel">
+      <div class="toolbar">
+        <input type="text" id="productSearch" placeholder="جست‌وجو در نام کالا یا غرفه..." />
+        <label class="check-inline">
+          <input type="checkbox" id="filterFreeShip" />
+          <span>ارسال رایگان</span>
+        </label>
+        <button id="exportCsvBtn" class="btn accent small">خروجی CSV</button>
+      </div>
+      <div id="productsList" class="products-list">
+        <p class="empty">ابتدا صفحه را اسکن کنید.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
